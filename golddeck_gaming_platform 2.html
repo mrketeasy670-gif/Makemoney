@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GoldDeck — Gaming Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Nunito:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#f5c518;--gold2:#e6a800;
+  --green:#1db954;--red:#e53935;--blue:#1565c0;--yellow:#f9a825;
+  --bg:#0a0e1a;--card:#131929;--card2:#1c2540;--border:#2a3355;
+  --text:#eaf0ff;--muted:#7a8ab0;
+}
+body{background:var(--bg);font-family:'Nunito',sans-serif;color:var(--text);min-height:100vh}
+.app{max-width:480px;margin:0 auto;padding:0 0 80px}
+
+.nav{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border)}
+.logo{font-family:'Rajdhani',sans-serif;font-size:24px;font-weight:700;letter-spacing:1px}
+.logo span{color:var(--gold)}
+.wallet-pill{background:var(--card2);border:1px solid var(--border);border-radius:20px;padding:6px 16px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px}
+.wallet-pill .amt{color:var(--gold)}
+
+.tabs{display:flex;padding:0 20px;border-bottom:1px solid var(--border);margin-top:4px;overflow-x:auto}
+.tab{padding:12px 16px;font-size:13px;font-weight:700;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;transition:.2s;font-family:'Rajdhani',sans-serif;letter-spacing:.5px;white-space:nowrap}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+
+.screen{display:none;padding:20px}
+.screen.active{display:block}
+
+.banner{background:linear-gradient(135deg,#1c2e6e,#0f1c45);border:1px solid #2a3f88;border-radius:16px;padding:20px;margin-bottom:20px;position:relative;overflow:hidden}
+.banner h2{font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700}
+.banner p{font-size:13px;color:var(--muted);margin-top:4px}
+.banner .prize{color:var(--gold);font-weight:700;font-size:20px;margin-top:10px;font-family:'Rajdhani',sans-serif}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center}
+.stat .val{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:var(--gold)}
+.stat .lbl{font-size:11px;color:var(--muted);margin-top:3px}
+
+.games-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.game-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;cursor:pointer;transition:.2s}
+.game-card:hover{border-color:var(--gold);transform:translateY(-2px)}
+.game-thumb{height:110px;display:flex;align-items:center;justify-content:center;font-size:54px;position:relative}
+.game-thumb.ludo{background:linear-gradient(135deg,#1a1a2e,#16213e)}
+.game-thumb.cards{background:linear-gradient(135deg,#1a0e2e,#2a1040)}
+.game-info{padding:12px}
+.game-info h3{font-family:'Rajdhani',sans-serif;font-size:17px;font-weight:700}
+.game-info .meta{font-size:11px;color:var(--muted);margin-top:3px}
+.game-info .entry{font-size:12px;color:var(--green);font-weight:700;margin-top:6px}
+.live-badge{position:absolute;top:8px;right:8px;background:#e53935;color:#fff;font-size:9px;font-weight:700;padding:2px 7px;border-radius:10px;font-family:'Rajdhani',sans-serif;letter-spacing:.5px}
+
+.section-title{font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;color:var(--muted);letter-spacing:1px;margin-bottom:12px;text-transform:uppercase}
+.lb-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.lb-rank{width:24px;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:16px;text-align:center}
+.lb-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;font-family:'Rajdhani',sans-serif;flex-shrink:0}
+.lb-name{flex:1;font-size:14px;font-weight:700}
+.lb-score{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:15px;color:var(--gold)}
+.chip{display:inline-block;background:rgba(245,197,24,.15);color:var(--gold);font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;font-family:'Rajdhani',sans-serif;margin-left:5px}
+
+/* LUDO */
+.ludo-wrap{display:flex;flex-direction:column;align-items:center;gap:16px}
+.ludo-board{width:280px;height:280px;position:relative;background:#fff;border:3px solid #222;border-radius:4px;overflow:hidden}
+.ludo-grid{display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr);width:100%;height:100%}
+.lc{border:.5px solid rgba(0,0,0,.15)}
+.red-home{background:#ffcdd2}.green-home{background:#c8e6c9}.yellow-home{background:#fff9c4}.blue-home{background:#bbdefb}
+.lc.center{background:#e0e0e0}
+.player-turn{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px 20px;font-size:13px;text-align:center;width:100%}
+.player-turn span{font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700}
+.token{position:absolute;width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.9);cursor:pointer;transition:.3s;z-index:5}
+.dice-btn{background:var(--gold);color:#000;font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;border:none;padding:12px 32px;border-radius:12px;cursor:pointer;transition:.2s;letter-spacing:.5px}
+.dice-btn:active{transform:scale(.95)}
+.dice-display{background:var(--card2);border:2px solid var(--border);border-radius:10px;width:54px;height:54px;display:flex;align-items:center;justify-content:center;font-size:26px}
+
+/* CARDS */
+.card-game{display:flex;flex-direction:column;gap:16px}
+.card-back{width:46px;height:66px;border-radius:7px;background:linear-gradient(135deg,#1a237e,#283593);border:2px solid rgba(255,255,255,.3);position:absolute;transition:.2s}
+.opponent-area{display:flex;justify-content:center;height:72px;position:relative}
+.table-area{background:linear-gradient(135deg,#0d3b1e,#1a5c2e);border:2px solid #2d7a42;border-radius:16px;padding:20px;min-height:110px;display:flex;align-items:center;justify-content:center;gap:14px;position:relative}
+.table-label{position:absolute;top:8px;left:12px;font-size:10px;color:rgba(255,255,255,.4);font-family:'Rajdhani',sans-serif;letter-spacing:1px;text-transform:uppercase}
+.playing-card{width:52px;height:75px;border-radius:8px;background:#fff;border:1px solid #ddd;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:18px;color:#222;font-weight:700;transition:.2s;position:relative;box-shadow:2px 3px 8px rgba(0,0,0,.4)}
+.playing-card:hover{transform:translateY(-4px)}
+.playing-card.red-card{color:#c62828}
+.playing-card.selected{transform:translateY(-10px);border:2px solid var(--gold)}
+.card-corner{font-size:9px;position:absolute;top:4px;left:5px;line-height:1.1;font-weight:700}
+.card-corner.br{top:auto;bottom:4px;right:5px;left:auto;transform:rotate(180deg)}
+.player-hand{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.game-pot{background:rgba(0,0,0,.35);border-radius:10px;padding:8px 16px;font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;color:var(--gold)}
+.action-btns{display:flex;gap:10px;justify-content:center}
+.btn{padding:10px 22px;border-radius:10px;border:none;font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:.2s;letter-spacing:.5px}
+.btn:active{transform:scale(.96)}
+.btn-fold{background:var(--card2);color:var(--red);border:1px solid var(--red)}
+.btn-call{background:var(--card2);color:var(--green);border:1px solid var(--green)}
+.btn-raise{background:var(--gold);color:#000}
+
+/* WALLET */
+.wallet-card{background:linear-gradient(135deg,#1c3a6e,#0d1f3c);border:1px solid #2a4a8a;border-radius:16px;padding:24px;text-align:center;margin-bottom:20px}
+.wallet-card .big-amt{font-family:'Rajdhani',sans-serif;font-size:44px;font-weight:700;color:var(--gold)}
+.txn-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.txn-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.txn-info{flex:1}
+.txn-info .name{font-size:13px;font-weight:700}
+.txn-info .date{font-size:11px;color:var(--muted);margin-top:2px}
+.txn-amt{font-weight:700;font-family:'Rajdhani',sans-serif;font-size:15px}
+.txn-amt.credit{color:var(--green)}
+.txn-amt.debit{color:var(--red)}
+.add-money-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.amt-btn{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;cursor:pointer;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:17px;transition:.2s}
+.amt-btn:hover{border-color:var(--gold);color:var(--gold)}
+.full-btn{width:100%;padding:15px;border-radius:12px;background:var(--gold);color:#000;border:none;font-family:'Rajdhani',sans-serif;font-size:17px;font-weight:700;cursor:pointer;letter-spacing:.5px}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--card);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:10px 0 16px}
+.bnav-item{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;font-size:10px;color:var(--muted);font-family:'Rajdhani',sans-serif;font-weight:700;letter-spacing:.5px;transition:.2s}
+.bnav-item.active{color:var(--gold)}
+.bnav-icon{font-size:22px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="nav">
+    <div class="logo">GOLD<span>DECK</span></div>
+    <div class="wallet-pill">💰 <span class="amt">₹1,250</span></div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('home')">🏠 HOME</div>
+    <div class="tab" onclick="showTab('ludo')">🎲 LUDO</div>
+    <div class="tab" onclick="showTab('cards')">🃏 CARDS</div>
+    <div class="tab" onclick="showTab('wallet')">💳 WALLET</div>
+  </div>
+
+  <!-- HOME -->
+  <div class="screen active" id="tab-home">
+    <div class="banner">
+      <h2>🏆 Daily Championship</h2>
+      <p>Top players win real rewards every day</p>
+      <div class="prize">Prize Pool: ₹10,000</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="val">2.4K</div><div class="lbl">Online Now</div></div>
+      <div class="stat"><div class="val">₹50K</div><div class="lbl">Paid Today</div></div>
+      <div class="stat"><div class="val">98%</div><div class="lbl">Payout</div></div>
+    </div>
+    <div class="section-title">Games</div>
+    <div class="games-grid">
+      <div class="game-card" onclick="showTab('ludo')">
+        <div class="game-thumb ludo">🎲<div class="live-badge">LIVE</div></div>
+        <div class="game-info">
+          <h3>Ludo Star</h3>
+          <div class="meta">2–4 Players • 15 min avg</div>
+          <div class="entry">Entry: ₹10 – ₹500</div>
+        </div>
+      </div>
+      <div class="game-card" onclick="showTab('cards')">
+        <div class="game-thumb cards">🃏<div class="live-badge">LIVE</div></div>
+        <div class="game-info">
+          <h3>3 Patti</h3>
+          <div class="meta">2–6 Players • Skill game</div>
+          <div class="entry">Entry: ₹20 – ₹1000</div>
+        </div>
+      </div>
+    </div>
+    <div class="section-title">Top Players Today</div>
+    <div class="lb-row">
+      <div class="lb-rank" style="color:#f5c518">🥇</div>
+      <div class="lb-avatar" style="background:#3a2800;color:#f9a825">RK</div>
+      <div class="lb-name">Raj Kumar <span class="chip">PRO</span></div>
+      <div class="lb-score">₹28,400</div>
+    </div>
+    <div class="lb-row">
+      <div class="lb-rank" style="color:#aaa">🥈</div>
+      <div class="lb-avatar" style="background:#0a2a1a;color:#1db954">PV</div>
+      <div class="lb-name">Priya Verma</div>
+      <div class="lb-score">₹19,200</div>
+    </div>
+    <div class="lb-row">
+      <div class="lb-rank" style="color:#cd7f32">🥉</div>
+      <div class="lb-avatar" style="background:#1a0a2a;color:#9c27b0">AS</div>
+      <div class="lb-name">Amit Sharma</div>
+      <div class="lb-score">₹14,750</div>
+    </div>
+    <div class="lb-row">
+      <div class="lb-rank" style="color:#5a6a8a">4</div>
+      <div class="lb-avatar" style="background:#0a1a3a;color:#1565c0">SK</div>
+      <div class="lb-name">Sunita Kaur</div>
+      <div class="lb-score">₹11,100</div>
+    </div>
+  </div>
+
+  <!-- LUDO -->
+  <div class="screen" id="tab-ludo">
+    <div class="ludo-wrap">
+      <div class="player-turn">Turn: <span id="turn-label" style="color:#e53935">🔴 Player 1 (You)</span></div>
+      <div class="ludo-board" id="ludo-board"></div>
+      <div style="display:flex;align-items:center;gap:16px">
+        <div class="dice-display" id="dice-display">🎲</div>
+        <button class="dice-btn" onclick="rollDice()">🎲 ROLL DICE</button>
+        <div style="text-align:center">
+          <div style="font-size:11px;color:var(--muted);font-family:'Rajdhani',sans-serif">GOT</div>
+          <div class="dice-display" id="dice-result" style="font-size:22px;color:var(--gold)">–</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%">
+        <div class="stat"><div class="val" style="color:#e53935">🔴</div><div class="lbl">Player 1 (You)</div></div>
+        <div class="stat"><div class="val" style="color:#1db954">🟢</div><div class="lbl">Player 2</div></div>
+        <div class="stat"><div class="val" style="color:#f9a825">🟡</div><div class="lbl">Player 3</div></div>
+        <div class="stat"><div class="val" style="color:#1565c0">🔵</div><div class="lbl">Player 4</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CARDS -->
+  <div class="screen" id="tab-cards">
+    <div class="card-game">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-size:13px;color:var(--muted);font-family:'Rajdhani',sans-serif;font-weight:700">OPPONENTS (3)</div>
+        <div class="game-pot">POT: ₹<span id="pot">240</span></div>
+      </div>
+      <div class="opponent-area">
+        <div class="card-back" style="transform:rotate(-12deg) translateX(-40px)"></div>
+        <div class="card-back" style="transform:rotate(-6deg) translateX(-20px)"></div>
+        <div class="card-back" style="transform:rotate(0deg)"></div>
+        <div class="card-back" style="transform:rotate(6deg) translateX(20px)"></div>
+        <div class="card-back" style="transform:rotate(12deg) translateX(40px)"></div>
+      </div>
+      <div class="table-area">
+        <div class="table-label">TABLE</div>
+        <div class="playing-card red-card"><div class="card-corner">A<br>♥</div>A<div class="card-corner br">♥<br>A</div></div>
+        <div class="playing-card"><div class="card-corner">K<br>♠</div>K<div class="card-corner br">♠<br>K</div></div>
+        <div class="playing-card red-card"><div class="card-corner">Q<br>♦</div>Q<div class="card-corner br">♦<br>Q</div></div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);text-align:center;font-family:'Rajdhani',sans-serif;letter-spacing:1px">YOUR HAND — tap to select</div>
+      <div class="player-hand">
+        <div class="playing-card red-card" onclick="selectCard(this)"><div class="card-corner">7<br>♥</div>7<div class="card-corner br">♥<br>7</div></div>
+        <div class="playing-card" onclick="selectCard(this)"><div class="card-corner">J<br>♠</div>J<div class="card-corner br">♠<br>J</div></div>
+        <div class="playing-card red-card" onclick="selectCard(this)"><div class="card-corner">9<br>♦</div>9<div class="card-corner br">♦<br>9</div></div>
+        <div class="playing-card" onclick="selectCard(this)"><div class="card-corner">4<br>♣</div>4<div class="card-corner br">♣<br>4</div></div>
+        <div class="playing-card red-card" onclick="selectCard(this)"><div class="card-corner">A<br>♥</div>A<div class="card-corner br">♥<br>A</div></div>
+      </div>
+      <div class="action-btns">
+        <button class="btn btn-fold" onclick="gameAction('FOLD')">FOLD</button>
+        <button class="btn btn-call" onclick="gameAction('CALL')">CALL ₹40</button>
+        <button class="btn btn-raise" onclick="gameAction('RAISE')">RAISE ↑</button>
+      </div>
+      <div id="action-msg" style="text-align:center;font-size:13px;color:var(--muted);min-height:20px;font-family:'Rajdhani',sans-serif;font-weight:700"></div>
+    </div>
+  </div>
+
+  <!-- WALLET -->
+  <div class="screen" id="tab-wallet">
+    <div class="wallet-card">
+      <div style="font-size:13px;color:#7a8ab0;margin-bottom:8px;font-family:'Rajdhani',sans-serif">YOUR BALANCE</div>
+      <div class="big-amt">₹1,250</div>
+      <div style="font-size:13px;color:#7a8ab0;margin-top:6px">Available to play or withdraw</div>
+    </div>
+    <div class="section-title">Add Money</div>
+    <div class="add-money-grid">
+      <div class="amt-btn">₹100</div>
+      <div class="amt-btn">₹250</div>
+      <div class="amt-btn">₹500</div>
+      <div class="amt-btn">₹1000</div>
+      <div class="amt-btn">₹2000</div>
+      <div class="amt-btn">₹5000</div>
+    </div>
+    <button class="full-btn">💳 ADD MONEY VIA UPI / CARD</button>
+    <div style="margin-top:24px">
+      <div class="section-title">Recent Transactions</div>
+      <div class="txn-row">
+        <div class="txn-icon" style="background:rgba(29,185,84,.15);font-size:18px">⬇️</div>
+        <div class="txn-info"><div class="name">Ludo Win — 2 vs 2</div><div class="date">Today, 4:32 PM</div></div>
+        <div class="txn-amt credit">+₹180</div>
+      </div>
+      <div class="txn-row">
+        <div class="txn-icon" style="background:rgba(229,57,53,.15);font-size:18px">⬆️</div>
+        <div class="txn-info"><div class="name">3 Patti Entry Fee</div><div class="date">Today, 3:10 PM</div></div>
+        <div class="txn-amt debit">-₹50</div>
+      </div>
+      <div class="txn-row">
+        <div class="txn-icon" style="background:rgba(29,185,84,.15);font-size:18px">⬇️</div>
+        <div class="txn-info"><div class="name">Wallet Top-up (UPI)</div><div class="date">Yesterday, 9:00 AM</div></div>
+        <div class="txn-amt credit">+₹500</div>
+      </div>
+      <div class="txn-row">
+        <div class="txn-icon" style="background:rgba(229,57,53,.15);font-size:18px">⬆️</div>
+        <div class="txn-info"><div class="name">Withdrawal to Bank</div><div class="date">3 Jun, 6:45 PM</div></div>
+        <div class="txn-amt debit">-₹1,000</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-nav">
+  <div class="bnav-item active" onclick="showTab('home')"><div class="bnav-icon">🏠</div>HOME</div>
+  <div class="bnav-item" onclick="showTab('ludo')"><div class="bnav-icon">🎲</div>LUDO</div>
+  <div class="bnav-item" onclick="showTab('cards')"><div class="bnav-icon">🃏</div>CARDS</div>
+  <div class="bnav-item" onclick="showTab('wallet')"><div class="bnav-icon">💳</div>WALLET</div>
+</div>
+
+<script>
+const turns=['🔴 Player 1 (You)','🟢 Player 2','🟡 Player 3','🔵 Player 4'];
+const turnColors=['#e53935','#1db954','#f9a825','#1565c0'];
+let currentTurn=0;
+const diceFaces=['1️⃣','2️⃣','3️⃣','4️⃣','5️⃣','6️⃣'];
+
+function showTab(t){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(tb=>tb.classList.remove('active'));
+  document.querySelectorAll('.bnav-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+  const tabs=['home','ludo','cards','wallet'];
+  const idx=tabs.indexOf(t);
+  document.querySelectorAll('.tab')[idx].classList.add('active');
+  document.querySelectorAll('.bnav-item')[idx].classList.add('active');
+}
+
+function buildLudo(){
+  const board=document.getElementById('ludo-board');
+  const grid=document.createElement('div');
+  grid.className='ludo-grid';
+  for(let r=0;r<15;r++){
+    for(let c=0;c<15;c++){
+      const cell=document.createElement('div');
+      cell.className='lc';
+      const inR=(r<6&&c<6), inG=(r<6&&c>8), inY=(r>8&&c<6), inB=(r>8&&c>8);
+      const isCenter=(r>=6&&r<=8&&c>=6&&c<=8);
+      if(inR) cell.classList.add('red-home');
+      else if(inG) cell.classList.add('green-home');
+      else if(inY) cell.classList.add('yellow-home');
+      else if(inB) cell.classList.add('blue-home');
+      else if(isCenter) cell.classList.add('center');
+      grid.appendChild(cell);
+    }
+  }
+  board.appendChild(grid);
+  const tokens=[
+    {color:'#e53935',top:'18%',left:'22%'},{color:'#e53935',top:'35%',left:'22%'},
+    {color:'#1db954',top:'18%',left:'73%'},{color:'#1db954',top:'35%',left:'73%'},
+    {color:'#f9a825',top:'67%',left:'22%'},{color:'#f9a825',top:'82%',left:'22%'},
+    {color:'#1565c0',top:'67%',left:'73%'},{color:'#1565c0',top:'82%',left:'73%'},
+  ];
+  tokens.forEach(tk=>{
+    const t=document.createElement('div');
+    t.className='token';
+    t.style.cssText=`background:${tk.color};top:${tk.top};left:${tk.left};`;
+    board.appendChild(t);
+  });
+}
+
+function rollDice(){
+  const val=Math.floor(Math.random()*6)+1;
+  const d=document.getElementById('dice-display');
+  const r=document.getElementById('dice-result');
+  let i=0;
+  const anim=setInterval(()=>{
+    d.textContent=diceFaces[Math.floor(Math.random()*6)];
+    i++;
+    if(i>8){clearInterval(anim);d.textContent=diceFaces[val-1];r.textContent=val;}
+  },80);
+  currentTurn=(currentTurn+1)%4;
+  const lbl=document.getElementById('turn-label');
+  lbl.textContent=turns[currentTurn];
+  lbl.style.color=turnColors[currentTurn];
+}
+
+function selectCard(el){
+  el.classList.toggle('selected');
+}
+
+function gameAction(action){
+  const msg=document.getElementById('action-msg');
+  const pot=document.getElementById('pot');
+  if(action==='CALL'){
+    pot.textContent=parseInt(pot.textContent)+40;
+    msg.style.color='#1db954';
+    msg.textContent='✅ You called ₹40. Waiting for others...';
+  } else if(action==='FOLD'){
+    msg.style.color='#e53935';
+    msg.textContent='❌ You folded. Better luck next round!';
+    document.querySelectorAll('.player-hand .playing-card').forEach(c=>c.style.opacity='.4');
+  } else {
+    const raise=(Math.floor(Math.random()*3)+1)*40;
+    pot.textContent=parseInt(pot.textContent)+raise;
+    msg.style.color='#f5c518';
+    msg.textContent='📈 You raised ₹'+raise+'! Others must respond.';
+  }
+}
+
+buildLudo();
+</script>
+</body>
+</html>
